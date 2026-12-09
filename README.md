@@ -243,6 +243,22 @@ The limits and the `ETag` are those of the other routes
 }
 ```
 
+### 🔢 `version` and `changedAt`
+
+Since 08/12/2026, every Drops campaign (`games[].rewards[]`), reward
+campaign (`campaigns[]`) and badge (`badges[]`) carries two more fields:
+
+- `version` starts at 1 and goes up by one **only when the item's content
+  really changes**. A scan that reads the same data again never changes it,
+  and neither do the fields that move on their own: `liveChannels`,
+  `liveChannelsReadAt`, `status`, `webUrl` and `firstSeenAt`.
+- `changedAt` is when the current `version` was first served (ISO 8601).
+
+To tell whether a campaign or a badge really changed, compare its `version`
+with the one you stored, instead of hashing the whole object: you get no false
+« updated » alerts. An item already served before 08/12/2026 has `changedAt`
+at its first recorded change.
+
 ---
 
 ## 🔑 Rate Limits and API Keys
@@ -305,7 +321,8 @@ every minute as `liveChannels` refresh, not only when the
 rest of the data changes. Send it back in `If-None-Match`: while the list
 has not changed, the API answers `304 Not Modified`, with no body, and the
 call does not count against your limit. The `RateLimit-*` headers of a `304`
-show your allowance, untouched.
+show your allowance, untouched. To know which items really changed in a new
+answer, compare their [`version`](#-version-and-changedat).
 
 ```http
 GET /api/twitch/drops HTTP/1.1
@@ -489,6 +506,24 @@ const refreshDrops = async (): Promise<TwitchDropsResponseType | null> => {
 };
 ```
 
+#### Tell which campaigns really changed with `version`
+
+```ts
+const knownVersions = new Map<string, number>();
+
+const changedCampaigns = (answer: TwitchDropsResponseType) =>
+  answer.games
+    .flatMap((game) => game.rewards)
+    .filter((campaign) => {
+      const known = knownVersions.get(campaign.id);
+
+      knownVersions.set(campaign.id, campaign.version ?? 0);
+
+      // New campaign, or its content changed: live channels never count.
+      return known === undefined || known !== campaign.version;
+    });
+```
+
 ---
 
 ## 📦 JSON Snapshots in This Repository
@@ -508,7 +543,9 @@ so:
   `UPCOMING` campaign whose `startAt` has passed since then has started;
 - `liveChannels` and `liveChannelsReadAt` are absent: they are live data,
   and keeping them would make the workflow commit every run even when no
-  campaign or badge changed.
+  campaign or badge changed;
+- `version` and `changedAt` are kept: they only move when a campaign or a
+  badge really changes, so `git log -p drops.json` shows real changes only.
 
 Read them from GitHub when a delay of a few minutes is fine:
 
@@ -628,6 +665,10 @@ type TwitchDropsResponseType = {
       liveChannels?: TwitchLiveChannelType[];
       /** When `liveChannels` was read (ISO 8601), `null` if not read yet. */
       liveChannelsReadAt?: string | null;
+      /** Added 08/12/2026: starts at 1 and goes up by one only when this campaign's content really changes. Its live channels, `status` and `webUrl` never count: compare `version` instead of the whole object. */
+      version?: number;
+      /** Added 08/12/2026: when this `version` was first served (ISO 8601). */
+      changedAt?: string;
     }[];
     startAt: string;
   }[];
@@ -726,6 +767,10 @@ type TwitchRewardsResponseType = {
     };
     /** This reward campaign's own page on dropsalerts.com. `/api/twitch/rewards` only. */
     webUrl?: string;
+    /** Added 08/12/2026: starts at 1 and goes up by one only when this campaign's content really changes. `status` and `webUrl` never count. */
+    version?: number;
+    /** Added 08/12/2026: when this `version` was first served (ISO 8601). */
+    changedAt?: string;
   }[];
   /** Time of the last successful Twitch scan (ISO 8601), `null` before the first one. */
   refreshedAt: string | null;
@@ -805,6 +850,10 @@ type TwitchBadgesResponseType = {
     versionId: string;
     /** The badge's own page on dropsalerts.com. */
     webUrl?: string;
+    /** Added 08/12/2026: starts at 1 and goes up by one only when this badge's content really changes. `firstSeenAt`, `webUrl` and the requirement's live channels never count. */
+    version?: number;
+    /** Added 08/12/2026: when this `version` was first served (ISO 8601). */
+    changedAt?: string;
   }[];
   /** Time of the last successful read of Twitch's badges (ISO 8601), `null` before the first one. */
   refreshedAt: string | null;

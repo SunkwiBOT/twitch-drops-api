@@ -108,6 +108,10 @@ export type TwitchDropsResponseType = {
       liveChannels?: TwitchLiveChannelType[];
       /** When `liveChannels` was read (ISO 8601), `null` if not read yet. */
       liveChannelsReadAt?: string | null;
+      /** Added 08/12/2026: starts at 1 and goes up by one only when this campaign's content really changes. Its live channels, `status` and `webUrl` never count: compare `version` instead of the whole object. */
+      version?: number;
+      /** Added 08/12/2026: when this `version` was first served (ISO 8601). */
+      changedAt?: string;
     }[];
     startAt: string;
   }[];
@@ -192,6 +196,10 @@ export type TwitchRewardsResponseType = {
     };
     /** This reward campaign's own page on dropsalerts.com. `/api/twitch/rewards` only. */
     webUrl?: string;
+    /** Added 08/12/2026: starts at 1 and goes up by one only when this campaign's content really changes. `status` and `webUrl` never count. */
+    version?: number;
+    /** Added 08/12/2026: when this `version` was first served (ISO 8601). */
+    changedAt?: string;
   }[];
   /** Time of the last successful Twitch scan (ISO 8601), `null` before the first one. */
   refreshedAt: string | null;
@@ -257,6 +265,10 @@ export type TwitchBadgesResponseType = {
     versionId: string;
     /** The badge's own page on dropsalerts.com. */
     webUrl?: string;
+    /** Added 08/12/2026: starts at 1 and goes up by one only when this badge's content really changes. `firstSeenAt`, `webUrl` and the requirement's live channels never count. */
+    version?: number;
+    /** Added 08/12/2026: when this `version` was first served (ISO 8601). */
+    changedAt?: string;
   }[];
   /** Time of the last successful read of Twitch's badges (ISO 8601), `null` before the first one. */
   refreshedAt: string | null;
