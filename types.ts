@@ -242,6 +242,11 @@ export type TwitchBadgesResponseType = {
         /** Given for completing every other reward of the collection (GTA VI's Golden Iguana). */
         completeAll: boolean;
       } | null;
+      /** Added 14/11/2026, `DROPS` only: the badge to wear in the chat before watching (a Pokémon evolution's previous stage, by `setId` and `versionId` in this list), else `null`. */
+      evolvesFrom?: {
+        setId: string;
+        versionId: string;
+      } | null;
       endAt: string | null;
       gameId: string | null;
       gameName: string;

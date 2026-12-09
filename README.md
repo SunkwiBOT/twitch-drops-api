@@ -181,6 +181,10 @@ Every global Twitch chat badge, as Twitch lists it now: its `title`,
     `completeAll` is `true` when it is given for completing every other reward
     of the collection (GTA VI's Golden Iguana), `requirement` then summing the
     collection up.
+  - `evolvesFrom`: `{ setId, versionId }`, the badge of this list to wear
+    in the chat before watching, when the badge is a Pokémon evolution
+    (Blastoise: Wartortle), else `null`. It only changes when Twitch's own
+    evolution table changes, and then the badge's `version` goes up.
 - `liveChannels`, the live channels of `campaignId`'s game
   (empty for a requirement with no linked campaign), read like
   `/api/twitch/drops`'s, and `liveChannelsReadAt`, when that list was last
@@ -823,6 +827,11 @@ type TwitchBadgesResponseType = {
         chestSize: number | null;
         /** Given for completing every other reward of the collection (GTA VI's Golden Iguana). */
         completeAll: boolean;
+      } | null;
+      /** Added 14/11/2026, `DROPS` only: the badge to wear in the chat before watching (a Pokémon evolution's previous stage, by `setId` and `versionId` in this list), else `null`. */
+      evolvesFrom?: {
+        setId: string;
+        versionId: string;
       } | null;
       endAt: string | null;
       gameId: string | null;
