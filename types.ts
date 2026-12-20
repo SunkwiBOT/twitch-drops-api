@@ -58,6 +58,8 @@ export type TwitchDropCampaignType = {
 export type TwitchDropType = {
   /** End of the period during which the Drop can be earned. */
   endAt: string;
+  /** `true` when the Drop is earned by an in-stream event (a Piñata broken by its top contributor, say) rather than by watching or subscribing; `requiredMinutes` and `requiredSubs` are then `0`. `false` otherwise. */
+  eventTriggered: boolean;
   /** Twitch id of the Drop. */
   id: string;
   /** Name of the Drop. */
