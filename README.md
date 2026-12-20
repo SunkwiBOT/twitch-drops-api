@@ -237,7 +237,8 @@ Every global Twitch chat badge, as Twitch lists it now: its `title`,
   (`channelCount` counts them all, `0` for any channel), `startAt`, `endAt`,
   `campaignId` and `campaignName`.
 - For `DROPS` only: `repeat` (`{ everyHours, times }`, the watch time needed
-  again each period), `categories` (any of them counts), `collection`
+  again each period), `categories` (any of them counts, each with its
+  `boxArtUrl` once the scan has read it), `collection`
   (`{ chestSize, completeAll }` for a reward of an event collection) and
   `evolvesFrom` (the badge to equip before watching, a Pokémon evolution's
   previous stage).

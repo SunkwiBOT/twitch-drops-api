@@ -317,6 +317,8 @@ export type TwitchBadgeRequirementType = {
   repeat?: TwitchRepeatType | null;
   /** `DROPS` only: the categories whose live channels count, any of them (50 at most); `gameId` and `gameName` are the first one. Empty otherwise. */
   categories?: {
+    /** Box art of the category, 120×160, as Twitch gives it; absent when the scan has not read it. */
+    boxArtUrl?: string;
     /** Twitch id of the category. */
     id: string;
     /** Name of the category. */
