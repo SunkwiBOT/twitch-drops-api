@@ -13,7 +13,7 @@
 
 <p align="center">
   <a href="https://api.twitch-alerts.com/health"><img src="https://img.shields.io/website?url=https%3A%2F%2Fapi.twitch-alerts.com%2Fhealth&label=API&up_message=online&down_message=offline" alt="API status" /></a>
-  <a href="https://github.com/SunkwiBOT/twitch-drops-api"><img src="https://komarev.com/ghpvc/?username=SunkwiBOT&repo=twitch-drops-api&label=Repository%20Views&color=brightgreen&style=flat" alt="Repository views" /></a>
+  <a href="https://github.com/SunkwiBOT/twitch-drops-api"><img src="https://komarev.com/ghpvc/?username=SunkwiBOT-twitch-drops-api&label=Repository%20Views&color=brightgreen&style=flat" alt="Repository views" /></a>
   <a href="https://github.com/SunkwiBOT/twitch-drops-api/stargazers"><img src="https://img.shields.io/github/stars/SunkwiBOT/twitch-drops-api?style=flat" alt="GitHub stars" /></a>
 </p>
 
