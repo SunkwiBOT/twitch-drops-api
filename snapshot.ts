@@ -1,19 +1,23 @@
 import { existsSync, readFileSync, writeFileSync } from "node:fs";
 
 import type {
+  TwitchBadgeAvailabilityType,
   TwitchBadgesResponseType,
+  TwitchBadgesSnapshotType,
   TwitchDropsResponseType,
+  TwitchDropsSnapshotType,
   TwitchRewardsResponseType,
+  TwitchRewardsSnapshotType,
 } from "./types";
 
-const API_URL = "https://dropsalerts.com/api/twitch";
+const API_URL = "https://api.twitch-alerts.com";
 const REQUEST_TIMEOUT_MS = 30_000;
 
-const fetchAnswer = async <T>(route: string): Promise<T> => {
-  const url = `${API_URL}${route}`;
-  // Optional: a free key (dropsalerts.com/dashboard) lifts the anonymous
-  // limit of 1 request every 5 minutes per route.
-  const apiKey = process.env.DROPS_API_KEY;
+const fetchAnswer = async <T>(path: string): Promise<T> => {
+  const url = `${API_URL}${path}`;
+  // Optional: a key from twitch-alerts.com/api/keys lifts the anonymous
+  // limit of 1 request every 15 minutes per route.
+  const apiKey = process.env.TWITCH_ALERTS_API_KEY;
   const response = await fetch(url, {
     headers: apiKey
       ? {
@@ -24,64 +28,75 @@ const fetchAnswer = async <T>(route: string): Promise<T> => {
   });
 
   if (!response.ok) {
-    throw new Error(`GET ${url} answered ${response.status}`);
+    throw new Error(`GET ${url} answered ${response.status} ${await response.text()}`);
   }
 
   return (await response.json()) as T;
 };
 
 export const fetchDrops = (): Promise<TwitchDropsResponseType> =>
-  fetchAnswer<TwitchDropsResponseType>("/drops");
+  fetchAnswer<TwitchDropsResponseType>("/drops/campaigns");
 
 export const fetchRewards = (): Promise<TwitchRewardsResponseType> =>
-  fetchAnswer<TwitchRewardsResponseType>("/rewards");
+  fetchAnswer<TwitchRewardsResponseType>("/rewards/campaigns");
 
 export const fetchBadges = (): Promise<TwitchBadgesResponseType> =>
   fetchAnswer<TwitchBadgesResponseType>("/badges");
 
-/**
- * Drops a campaign's `liveChannels` and `liveChannelsReadAt`: live,
- * per-caller data (shuffled in this runner's own order) that would make the
- * workflow commit every run even when no campaign changed.
- */
-export const stripDropsLiveChannels = (
-  answer: TwitchDropsResponseType,
-): TwitchDropsResponseType => ({
-  ...answer,
-  games: answer.games.map((game) => ({
-    ...game,
-    rewards: game.rewards.map(
-      ({ liveChannels: _liveChannels, liveChannelsReadAt: _liveChannelsReadAt, ...reward }) =>
-        reward,
-    ),
+// `rateLimit` is the runner's own allowance, and live channels and a badge's
+// rarity move on their own: kept, they would make the workflow commit every
+// run even when nothing changed.
+
+const withoutLiveChannels = <T extends { liveChannels?: unknown; liveChannelsReadAt?: unknown }>({
+  liveChannels: _liveChannels,
+  liveChannelsReadAt: _liveChannelsReadAt,
+  ...rest
+}: T) => rest;
+
+const withoutRarity = ({ rarity: _rarity, ...availability }: TwitchBadgeAvailabilityType) =>
+  availability;
+
+export const toDropsSnapshot = ({
+  campaigns,
+  refreshedAt,
+}: TwitchDropsResponseType): TwitchDropsSnapshotType => ({
+  campaigns: campaigns.map(withoutLiveChannels),
+  refreshedAt,
+});
+
+export const toRewardsSnapshot = ({
+  campaigns,
+  refreshedAt,
+}: TwitchRewardsResponseType): TwitchRewardsSnapshotType => ({
+  campaigns: campaigns.map(withoutLiveChannels),
+  refreshedAt,
+});
+
+export const toBadgesSnapshot = ({
+  badges,
+  upcoming,
+  refreshedAt,
+}: TwitchBadgesResponseType): TwitchBadgesSnapshotType => ({
+  badges: badges.map((badge) => ({
+    ...badge,
+    requirement: badge.requirement && withoutLiveChannels(badge.requirement),
+    availability: badge.availability && withoutRarity(badge.availability),
   })),
+  upcoming: upcoming.map((badge) => ({
+    ...badge,
+    availability: withoutRarity(badge.availability),
+  })),
+  refreshedAt,
 });
 
-/**
- * Drops a badge requirement's `liveChannels` and `liveChannelsReadAt`: live,
- * per-caller data (shuffled in this runner's own order) that would make the
- * workflow commit every run even when no badge changed.
- */
-export const stripBadgesLiveChannels = (
-  answer: TwitchBadgesResponseType,
-): TwitchBadgesResponseType => ({
-  ...answer,
-  badges: answer.badges.map((badge) => {
-    if (!badge.requirement) {
-      return badge;
-    }
+type Snapshot = {
+  refreshedAt: string | null;
+};
 
-    const {
-      liveChannels: _liveChannels,
-      liveChannelsReadAt: _liveChannelsReadAt,
-      ...requirement
-    } = badge.requirement;
+const withoutRefreshedAt = ({ refreshedAt: _refreshedAt, ...rest }: Snapshot) =>
+  JSON.stringify(rest);
 
-    return { ...badge, requirement };
-  }),
-});
-
-const readSnapshot = (file: string): Record<string, unknown> | null => {
+const readSnapshot = (file: string): Snapshot | null => {
   if (!existsSync(file)) {
     return null;
   }
@@ -94,23 +109,18 @@ const readSnapshot = (file: string): Record<string, unknown> | null => {
 };
 
 /**
- * Writes the answer to `file` unless the list under `listKey` is the one
- * already there: `refreshedAt` and `rateLimit` change at every call, and a
- * file rewritten for them alone would make the workflow commit every run.
+ * Writes the snapshot to `file` unless only `refreshedAt` changed: a file
+ * rewritten for it alone would make the workflow commit every run.
  * Returns whether the file was written.
  */
-export const writeSnapshot = <T extends object>(
-  file: string,
-  answer: T,
-  listKey: keyof T & string,
-): boolean => {
+export const writeSnapshot = (file: string, snapshot: Snapshot): boolean => {
   const previous = readSnapshot(file);
 
-  if (JSON.stringify(previous?.[listKey]) === JSON.stringify(answer[listKey])) {
+  if (previous && withoutRefreshedAt(previous) === withoutRefreshedAt(snapshot)) {
     return false;
   }
 
-  writeFileSync(file, `${JSON.stringify(answer, null, 2)}\n`);
+  writeFileSync(file, `${JSON.stringify(snapshot, null, 2)}\n`);
 
   return true;
 };

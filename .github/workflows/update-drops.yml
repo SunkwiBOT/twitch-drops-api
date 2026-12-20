@@ -25,8 +25,8 @@ jobs:
         run: bun run fetch-drops.ts
         env:
           CI: true
-          # Optional repository secret: a free key from dropsalerts.com/dashboard.
-          DROPS_API_KEY: ${{ secrets.DROPS_API_KEY }}
+          # Optional repository secret: an API key from twitch-alerts.com/api/keys.
+          TWITCH_ALERTS_API_KEY: ${{ secrets.TWITCH_ALERTS_API_KEY }}
 
       - name: 📤 Upload drops artifact
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
@@ -50,8 +50,8 @@ jobs:
         run: bun run fetch-rewards.ts
         env:
           CI: true
-          # Optional repository secret: a free key from dropsalerts.com/dashboard.
-          DROPS_API_KEY: ${{ secrets.DROPS_API_KEY }}
+          # Optional repository secret: an API key from twitch-alerts.com/api/keys.
+          TWITCH_ALERTS_API_KEY: ${{ secrets.TWITCH_ALERTS_API_KEY }}
 
       - name: 📤 Upload rewards artifact
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
@@ -75,8 +75,8 @@ jobs:
         run: bun run fetch-badges.ts
         env:
           CI: true
-          # Optional repository secret: a free key from dropsalerts.com/dashboard.
-          DROPS_API_KEY: ${{ secrets.DROPS_API_KEY }}
+          # Optional repository secret: an API key from twitch-alerts.com/api/keys.
+          TWITCH_ALERTS_API_KEY: ${{ secrets.TWITCH_ALERTS_API_KEY }}
 
       - name: 📤 Upload badges artifact
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
