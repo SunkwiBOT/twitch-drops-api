@@ -1,4 +1,4 @@
-// The contract of https://api.twitch-alerts.com, from its OpenAPI reference: https://api.twitch-alerts.com/openapi.json
+// The contract of https://api.ttv-alerts.com, from its OpenAPI reference: https://api.ttv-alerts.com/openapi.json
 
 /** One item of `campaigns`: a Twitch Drops campaign. */
 export type TwitchDropCampaignType = {
@@ -42,7 +42,7 @@ export type TwitchDropCampaignType = {
   startAt: string;
   /** Read from the dates at the time of the request: `UPCOMING` before `startAt`, then `ACTIVE`. Keep the `ACTIVE` ones for what can be earned now. */
   status: "UPCOMING" | "ACTIVE" | "EXPIRED" | "UNKNOWN";
-  /** The campaign's page on twitch-alerts.com. */
+  /** The campaign's page on ttv-alerts.com. */
   webUrl: string;
   /** Live channels streaming the campaign's category, read once a minute for everyone. */
   liveChannels: TwitchLiveChannelType[];
@@ -200,7 +200,7 @@ export type TwitchRewardCampaignType = {
   status: "UPCOMING" | "ACTIVE" | "EXPIRED" | "UNKNOWN";
   /** Summary shown by Twitch. */
   summary: string;
-  /** The campaign's page on twitch-alerts.com. */
+  /** The campaign's page on ttv-alerts.com. */
   webUrl: string;
   /** Live channels streaming the campaign's category, read once a minute for everyone. */
   liveChannels: TwitchLiveChannelType[];
@@ -281,7 +281,7 @@ export type TwitchBadgeType = {
   requirement: TwitchBadgeRequirementType | null;
   /** When and how it can be earned, from its Twitch campaign first: its cost, window, event, objectives, removal and rarity; `null` when this API knows nothing of it. A change of `availability` is a new `version`, except one of its `rarity` alone. */
   availability: TwitchBadgeAvailabilityType | null;
-  /** The badge's own page on twitch-alerts.com. */
+  /** The badge's own page on ttv-alerts.com. */
   webUrl?: string;
   /** When this `version` was first served. For an item already served before this field existed: its first recorded change. */
   changedAt?: string;
@@ -415,7 +415,7 @@ export type TwitchUpcomingBadgeType = {
   availability: TwitchBadgeAvailabilityType;
 };
 
-/** Answer of `GET https://api.twitch-alerts.com/drops/campaigns`: every Twitch Drops campaign, started or upcoming, one item per campaign in `campaigns`, its category in `game`. */
+/** Answer of `GET https://api.ttv-alerts.com/drops/campaigns`: every Twitch Drops campaign, started or upcoming, one item per campaign in `campaigns`, its category in `game`. */
 export type TwitchDropsResponseType = {
   /** The Drops campaigns, started or upcoming, in the order of the last scan. An empty array is a valid answer. */
   campaigns: TwitchDropCampaignType[];
@@ -424,7 +424,7 @@ export type TwitchDropsResponseType = {
   rateLimit: RateLimitType;
 };
 
-/** Answer of `GET https://api.twitch-alerts.com/rewards/campaigns`: every Twitch reward campaign, started or upcoming (sitewide events, chat badges, partner rewards), in `campaigns`. */
+/** Answer of `GET https://api.ttv-alerts.com/rewards/campaigns`: every Twitch reward campaign, started or upcoming (sitewide events, chat badges, partner rewards), in `campaigns`. */
 export type TwitchRewardsResponseType = {
   /** The reward campaigns, started or upcoming, in the order of the last scan. An empty array is a valid answer. */
   campaigns: TwitchRewardCampaignType[];
@@ -433,7 +433,7 @@ export type TwitchRewardsResponseType = {
   rateLimit: RateLimitType;
 };
 
-/** Answer of `GET https://api.twitch-alerts.com/badges`: Twitch's global chat badges, one item per version in `badges`, with how to get them when known. For Drops miners: keep the badges whose `requirement.watchTimeOnly` is `true`, and check `startAt` and `endAt`: an ended campaign stays in the list. For any badge, `availability` gives its window (`startAt`, `endAt`; both `null`: no time window), what it costs, its event and objectives, its removal day (`removedAt`) and its rarity (`rarity`: tier, rank and wearers, never a new `version`), from availability data refreshed every 3 hours; `null` when this API knows nothing of it. `upcoming` lists the badges that data announces before Twitch lists them, with their pictures on Twitch's servers only (`null` while Twitch has none); once Twitch lists one, it moves to `badges`. */
+/** Answer of `GET https://api.ttv-alerts.com/badges`: Twitch's global chat badges, one item per version in `badges`, with how to get them when known. For Drops miners: keep the badges whose `requirement.watchTimeOnly` is `true`, and check `startAt` and `endAt`: an ended campaign stays in the list. For any badge, `availability` gives its window (`startAt`, `endAt`; both `null`: no time window), what it costs, its event and objectives, its removal day (`removedAt`) and its rarity (`rarity`: tier, rank and wearers, never a new `version`), from availability data refreshed every 3 hours; `null` when this API knows nothing of it. `upcoming` lists the badges that data announces before Twitch lists them, with their pictures on Twitch's servers only (`null` while Twitch has none); once Twitch lists one, it moves to `badges`. */
 export type TwitchBadgesResponseType = {
   /** The global badges, one item per version. An empty array is a valid answer. */
   badges: TwitchBadgeType[];

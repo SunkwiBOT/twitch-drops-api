@@ -1,27 +1,27 @@
 <div align="center">
   <h1>
-    <a href="https://twitch-alerts.com/api"><img src=".github/assets/logo.svg" alt="Twitch Alerts logo" width="128" height="128"></a>
+    <a href="https://ttv-alerts.com/api"><img src=".github/assets/logo.svg" alt="Twitch Alerts logo" width="128" height="128"></a>
     <br/>
     Twitch Drops API
   </h1>
   🎁 A free public API of every <b><a href="https://www.twitch.tv/drops/campaigns">Twitch Drops</a></b> campaign, reward campaign and global chat badge, refreshed every minute
   <br/><br/>
-  <a href="https://twitch-alerts.com">Website 🌐</a> &emsp; <a href="https://twitch-alerts.com/api">Documentation ✨</a> &emsp; <a href="https://twitch-alerts.com/api/keys">API keys 🔑</a> &emsp; <a href="https://discord.com/application-directory/1041679706988228639">Twitch Alerts 🔔</a> &emsp; <a href="https://github.com/SunkwiBOT/twitch-miner">Twitch Miner ⛏️</a>
+  <a href="https://ttv-alerts.com">Website 🌐</a> &emsp; <a href="https://ttv-alerts.com/api">Documentation ✨</a> &emsp; <a href="https://ttv-alerts.com/api/keys">API keys 🔑</a> &emsp; <a href="https://discord.com/application-directory/1041679706988228639">Twitch Alerts 🔔</a> &emsp; <a href="https://ttv-alerts.com/twitch-miner">Twitch Miner ⛏️</a>
 </div>
 
 <br/>
 
 <p align="center">
-  <a href="https://api.twitch-alerts.com/health"><img src="https://img.shields.io/website?url=https%3A%2F%2Fapi.twitch-alerts.com%2Fhealth&label=API&up_message=online&down_message=offline" alt="API status" /></a>
+  <a href="https://api.ttv-alerts.com/health"><img src="https://img.shields.io/website?url=https%3A%2F%2Fapi.ttv-alerts.com%2Fhealth&label=API&up_message=online&down_message=offline" alt="API status" /></a>
   <a href="https://github.com/SunkwiBOT/twitch-drops-api"><img src="https://komarev.com/ghpvc/?username=SunkwiBOT-twitch-drops-api&label=Repository%20Views&color=brightgreen&style=flat" alt="Repository views" /></a>
   <a href="https://github.com/SunkwiBOT/twitch-drops-api/stargazers"><img src="https://img.shields.io/github/stars/SunkwiBOT/twitch-drops-api?style=flat" alt="GitHub stars" /></a>
 </p>
 
 ## About
 
-The [Twitch Alerts](https://twitch-alerts.com) API lists every Twitch Drops
+The [Twitch Alerts](https://ttv-alerts.com) API lists every Twitch Drops
 campaign, every reward campaign and every global Twitch chat badge with
-detailed information, on `https://api.twitch-alerts.com`:
+detailed information, on `https://api.ttv-alerts.com`:
 [`GET /drops/campaigns`](#-api-endpoints),
 [`GET /rewards/campaigns`](#-api-endpoints) and
 [`GET /badges`](#-api-endpoints). Each answers a JSON object with named
@@ -32,7 +32,7 @@ allowance.
 
 - Every Twitch Drops campaign, started or upcoming, one flat list with each
   campaign's category inside; every reward campaign and every badge, each
-  with its `webUrl` on twitch-alerts.com.
+  with its `webUrl` on ttv-alerts.com.
 - Every global Twitch chat badge, with its pictures, its description, how to
   get it (Drops campaign, minutes, subscriptions, category, channels, dates,
   daily repeat, event collections) and when it can be earned.
@@ -46,16 +46,18 @@ allowance.
 - The history of every campaign, Drop and badge: each version and what
   changed ([History](#-history)).
 - A reference with a console to try every route:
-  [twitch-alerts.com/api](https://twitch-alerts.com/api), and its
-  [OpenAPI 3.1 document](https://api.twitch-alerts.com/openapi.json).
+  [ttv-alerts.com/api](https://ttv-alerts.com/api), and its
+  [OpenAPI 3.1 document](https://api.ttv-alerts.com/openapi.json).
 
 > **Legacy hosts**: the old paths keep answering, in their old shapes, for
 > the clients built on them: `https://dropsalerts.com/api/twitch/drops`,
 > `/rewards`, `/badges` and `/emotes` until 27 November 2027, the same paths
 > on `https://drops.sunkwi.com` with no end date set, and
-> `https://twitch-drops-api.sunkwi.com` until 5 May 2027. Their pages
-> redirect to [twitch-alerts.com](https://twitch-alerts.com). Use
-> `https://api.twitch-alerts.com` for anything new.
+> `https://twitch-drops-api.sunkwi.com` until 5 May 2027, and
+> `https://api.twitch-alerts.com` until 20 December 2027 (the former
+> `twitch-alerts.com` pages redirect to ttv-alerts.com). Their pages
+> redirect to [ttv-alerts.com](https://ttv-alerts.com). Use
+> `https://api.ttv-alerts.com` for anything new.
 
 > **Note**: This API is used in [Twitch Alerts 🔔](https://discord.com/application-directory/1041679706988228639), a Discord bot that allows users to:
 >
@@ -72,10 +74,10 @@ You can invite the bot to your Discord server using the following links:
 ## ⛏️ Twitch Miner
 
 <p align="center">
-  <a href="https://github.com/SunkwiBOT/twitch-miner"><img src="https://raw.githubusercontent.com/SunkwiBOT/twitch-miner/main/ui/public/app-icon.png" alt="Twitch Miner logo" width="80" height="80"></a>
+  <a href="https://ttv-alerts.com/twitch-miner"><img src="https://raw.githubusercontent.com/SunkwiBOT/twitch-miner/main/ui/public/app-icon.png" alt="Twitch Miner logo" width="80" height="80"></a>
 </p>
 
-[**Twitch Miner**](https://github.com/SunkwiBOT/twitch-miner)
+[**Twitch Miner**](https://ttv-alerts.com/twitch-miner)
 mines Twitch Drops, badges and channel points on several accounts, with no
 browser and no Twitch tab open. Its list of Drops campaigns comes from this
 API.
@@ -91,11 +93,11 @@ API.
   `arm64`) with the same dashboard, for a server or a Raspberry Pi.
 
 <p align="center">
-  <a href="https://github.com/SunkwiBOT/twitch-miner/releases/latest"><strong>Download</strong></a> &emsp; <a href="https://github.com/SunkwiBOT/twitch-miner#docker">Docker</a> &emsp; <a href="https://github.com/SunkwiBOT/twitch-miner">GitHub</a>
+  <a href="https://ttv-alerts.com/twitch-miner/releases/latest"><strong>Download</strong></a> &emsp; <a href="https://github.com/SunkwiBOT/twitch-miner#docker">Docker</a> &emsp; <a href="https://github.com/SunkwiBOT/twitch-miner">GitHub</a>
 </p>
 
 <p align="center">
-  <a href="https://github.com/SunkwiBOT/twitch-miner"><img src="https://raw.githubusercontent.com/SunkwiBOT/twitch-miner/main/docs/media/en/presentation.avif" alt="Video overview of Twitch Miner"></a>
+  <a href="https://ttv-alerts.com/twitch-miner"><img src="https://raw.githubusercontent.com/SunkwiBOT/twitch-miner/main/docs/media/en/presentation.avif" alt="Video overview of Twitch Miner"></a>
 </p>
 
 ---
@@ -107,13 +109,13 @@ every 60 seconds, badges every 5 minutes.
 
 | Endpoint                                                                                 | Response body                                                | Refresh interval |
 | ---------------------------------------------------------------------------------------- | ------------------------------------------------------------ | ---------------- |
-| [`GET /drops/campaigns`](https://api.twitch-alerts.com/drops/campaigns)                  | [`TwitchDropsResponseType`](#twitch-drops-response-type)     | 60 seconds       |
-| [`GET /rewards/campaigns`](https://api.twitch-alerts.com/rewards/campaigns)              | [`TwitchRewardsResponseType`](#twitch-rewards-response-type) | 60 seconds       |
-| [`GET /badges`](https://api.twitch-alerts.com/badges)                                    | [`TwitchBadgesResponseType`](#twitch-badges-response-type)   | 5 minutes        |
+| [`GET /drops/campaigns`](https://api.ttv-alerts.com/drops/campaigns)                  | [`TwitchDropsResponseType`](#twitch-drops-response-type)     | 60 seconds       |
+| [`GET /rewards/campaigns`](https://api.ttv-alerts.com/rewards/campaigns)              | [`TwitchRewardsResponseType`](#twitch-rewards-response-type) | 60 seconds       |
+| [`GET /badges`](https://api.ttv-alerts.com/badges)                                    | [`TwitchBadgesResponseType`](#twitch-badges-response-type)   | 5 minutes        |
 
 The API also lists Twitch's global emotes (`GET /emotes`) and the history of
 each element ([History](#-history)): see the
-[reference](https://twitch-alerts.com/api).
+[reference](https://ttv-alerts.com/api).
 
 Every answer is a JSON object with named keys, never a bare array:
 
@@ -151,7 +153,7 @@ streaming), `viewers`, `dropsEnabled`, `profileImageUrl` and `streamId`
 
 <!-- prettier-ignore -->
 ```jsonc
-// GET https://api.twitch-alerts.com/drops/campaigns
+// GET https://api.ttv-alerts.com/drops/campaigns
 {
   "campaigns": [
     {
@@ -183,7 +185,7 @@ streaming), `viewers`, `dropsEnabled`, `profileImageUrl` and `streamId`
           "endAt": "2026-12-28T16:59:59.999Z"
         }
       ],
-      "webUrl": "https://twitch-alerts.com/…",
+      "webUrl": "https://ttv-alerts.com/…",
       "liveChannels": [
         {
           "id": "123456",
@@ -257,7 +259,7 @@ set, each with its `availability`. Once Twitch lists one, it moves to
 
 <!-- prettier-ignore -->
 ```jsonc
-// GET https://api.twitch-alerts.com/badges
+// GET https://api.ttv-alerts.com/badges
 {
   "badges": [
     {
@@ -303,7 +305,7 @@ set, each with its `availability`. Once Twitch lists one, it moves to
         "rarity": null,
         "watch": null
       },
-      "webUrl": "https://twitch-alerts.com/badges/apex-sigil",
+      "webUrl": "https://ttv-alerts.com/badges/apex-sigil",
       "version": 1,
       "changedAt": "2026-12-08T20:40:00.287Z"
     }
@@ -338,7 +340,7 @@ its `snapshot` and `changes`, the fields that differ from the version before
 it (`path`, `before`, `after`). Pages hold 20 versions, newest first
 (`limit` up to 50); send `nextCursor` back as `cursor` for the older ones.
 Each element's history has its own counter. Details in the
-[reference](https://twitch-alerts.com/api).
+[reference](https://ttv-alerts.com/api).
 
 ---
 
@@ -361,8 +363,8 @@ account.
 The drops and rewards are refreshed every 60 seconds, the badges every 5
 minutes: calling more often returns the same answer.
 
-**Create an API key** at [twitch-alerts.com/api/keys](https://twitch-alerts.com/api/keys):
-sign in to twitch-alerts.com, then create a key named after your bot or site
+**Create an API key** at [ttv-alerts.com/api/keys](https://ttv-alerts.com/api/keys):
+sign in to ttv-alerts.com, then create a key named after your bot or site
 (it starts with `tak_`; 3 active keys, 10 with the premium pass). Copy it
 when it is shown, only once. Keys created on dropsalerts.com (`jdk_…`) were
 carried over and keep working. Send it with every request, in one of these
@@ -416,7 +418,7 @@ compare their [`version`](#-version-and-changedat).
 
 ```http
 GET /drops/campaigns HTTP/1.1
-Host: api.twitch-alerts.com
+Host: api.ttv-alerts.com
 X-API-Key: tak_...
 If-None-Match: <the ETag of your last answer>
 
@@ -448,19 +450,19 @@ Every error answers a `{ "code": "..." }` body
 
 ```sh
 # Anonymous: 1 request every 15 minutes per route
-curl https://api.twitch-alerts.com/drops/campaigns
+curl https://api.ttv-alerts.com/drops/campaigns
 
 # With an API key
-curl -H "X-API-Key: $TWITCH_ALERTS_API_KEY" https://api.twitch-alerts.com/rewards/campaigns
+curl -H "X-API-Key: $TWITCH_ALERTS_API_KEY" https://api.ttv-alerts.com/rewards/campaigns
 
 # With the headers: ETag, RateLimit-*
-curl -i -H "X-API-Key: $TWITCH_ALERTS_API_KEY" https://api.twitch-alerts.com/drops/campaigns
+curl -i -H "X-API-Key: $TWITCH_ALERTS_API_KEY" https://api.ttv-alerts.com/drops/campaigns
 
 # A free 304 while the list has not changed
-curl -i -H "X-API-Key: $TWITCH_ALERTS_API_KEY" -H "If-None-Match: $ETAG" https://api.twitch-alerts.com/drops/campaigns
+curl -i -H "X-API-Key: $TWITCH_ALERTS_API_KEY" -H "If-None-Match: $ETAG" https://api.ttv-alerts.com/drops/campaigns
 
 # The Twitch badges and how to get them
-curl -H "X-API-Key: $TWITCH_ALERTS_API_KEY" https://api.twitch-alerts.com/badges
+curl -H "X-API-Key: $TWITCH_ALERTS_API_KEY" https://api.ttv-alerts.com/badges
 ```
 
 ### TypeScript `fetch`
@@ -470,7 +472,7 @@ The types come from [`types.ts`](types.ts).
 #### Fetch Twitch Drops campaigns
 
 ```ts
-const response = await fetch("https://api.twitch-alerts.com/drops/campaigns");
+const response = await fetch("https://api.ttv-alerts.com/drops/campaigns");
 
 if (!response.ok) {
   const error = (await response.json()) as TwitchAlertsApiErrorType;
@@ -498,7 +500,7 @@ console.log(
 #### Fetch Twitch reward campaigns with an API key
 
 ```ts
-const response = await fetch("https://api.twitch-alerts.com/rewards/campaigns", {
+const response = await fetch("https://api.ttv-alerts.com/rewards/campaigns", {
   headers: {
     "X-API-Key": process.env.TWITCH_ALERTS_API_KEY ?? "",
   },
@@ -529,7 +531,7 @@ for (const campaign of campaigns) {
 #### Fetch the Twitch badges you can earn by watching right now
 
 ```ts
-const response = await fetch("https://api.twitch-alerts.com/badges", {
+const response = await fetch("https://api.ttv-alerts.com/badges", {
   headers: {
     "X-API-Key": process.env.TWITCH_ALERTS_API_KEY ?? "",
   },
@@ -567,7 +569,7 @@ let etag: string | null = null;
 let latest: TwitchDropsResponseType | null = null;
 
 const refreshDrops = async (): Promise<TwitchDropsResponseType | null> => {
-  const response = await fetch("https://api.twitch-alerts.com/drops/campaigns", {
+  const response = await fetch("https://api.ttv-alerts.com/drops/campaigns", {
     headers: {
       "X-API-Key": process.env.TWITCH_ALERTS_API_KEY ?? "",
       ...(etag ? { "If-None-Match": etag } : {}),
@@ -648,7 +650,7 @@ curl https://raw.githubusercontent.com/SunkwiBOT/twitch-drops-api/main/badges.js
 ## 🗂️ API Response Types
 
 Every type is in [`types.ts`](types.ts), built from the API's
-[OpenAPI 3.1 document](https://api.twitch-alerts.com/openapi.json), each
+[OpenAPI 3.1 document](https://api.ttv-alerts.com/openapi.json), each
 field with its description.
 
 <a id="twitch-drops-response-type"></a>

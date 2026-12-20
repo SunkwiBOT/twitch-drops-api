@@ -10,7 +10,7 @@ import type {
   TwitchRewardsSnapshotType,
 } from "./types";
 
-const API_URL = "https://api.twitch-alerts.com";
+const API_URL = "https://api.ttv-alerts.com";
 const REQUEST_TIMEOUT_MS = 30_000;
 
 /**
@@ -21,7 +21,7 @@ const REQUEST_TIMEOUT_MS = 30_000;
  */
 const fetchAnswer = async <T>(path: string, keys: readonly string[]): Promise<T | null> => {
   const url = `${API_URL}${path}`;
-  // Optional: a key from twitch-alerts.com/api/keys lifts the anonymous
+  // Optional: a key from ttv-alerts.com/api/keys lifts the anonymous
   // limit of 1 request every 15 minutes per route.
   const apiKey = process.env.TWITCH_ALERTS_API_KEY;
   let response: Response;
