@@ -627,7 +627,9 @@ changes, so:
   changed;
 - each campaign's `status` is the one at the time of the snapshot: an
   `UPCOMING` campaign whose `startAt` has passed since then has started;
-- `version` and `changedAt` are kept.
+- `version` and `changedAt` are kept;
+- a run the API refuses (`429`) or cannot answer (`5xx`, no answer in time)
+  keeps the last snapshot and tries again 10 minutes later.
 
 The Git history of this repository is the archive: `git log -p drops.json`
 shows every real change.

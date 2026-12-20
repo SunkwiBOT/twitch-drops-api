@@ -13,35 +13,67 @@ import type {
 const API_URL = "https://api.twitch-alerts.com";
 const REQUEST_TIMEOUT_MS = 30_000;
 
-const fetchAnswer = async <T>(path: string): Promise<T> => {
+/**
+ * The answer of `path`, or `null` when the API cannot answer right now
+ * (a refused call, a server error, no answer in time): the run then keeps the
+ * last snapshot and succeeds, as the next run fetches again. An answer that
+ * does not have the contract's shape throws.
+ */
+const fetchAnswer = async <T>(path: string, keys: readonly string[]): Promise<T | null> => {
   const url = `${API_URL}${path}`;
   // Optional: a key from twitch-alerts.com/api/keys lifts the anonymous
   // limit of 1 request every 15 minutes per route.
   const apiKey = process.env.TWITCH_ALERTS_API_KEY;
-  const response = await fetch(url, {
-    headers: apiKey
-      ? {
-          "X-API-Key": apiKey,
-        }
-      : {},
-    signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS),
-  });
+  let response: Response;
+
+  try {
+    response = await fetch(url, {
+      headers: apiKey
+        ? {
+            "X-API-Key": apiKey,
+          }
+        : {},
+      signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS),
+    });
+  } catch (e: unknown) {
+    console.log(`::notice title=GET ${path} skipped::No answer (${e instanceof Error ? e.message : String(e)}): the last snapshot stays.`);
+
+    return null;
+  }
+
+  if (response.status === 429 || response.status >= 500) {
+    console.log(`::notice title=GET ${path} skipped::Answered ${response.status} (Retry-After: ${response.headers.get("Retry-After") ?? "none"}): the last snapshot stays.`);
+
+    return null;
+  }
 
   if (!response.ok) {
     throw new Error(`GET ${url} answered ${response.status} ${await response.text()}`);
   }
 
-  return (await response.json()) as T;
+  const answer = (await response.json()) as Record<string, unknown>;
+  const actualKeys = Object.keys(answer).sort();
+  const lists = keys.filter((key) => key !== "refreshedAt" && key !== "rateLimit");
+
+  if (
+    actualKeys.join() !== [...keys].sort().join() ||
+    lists.some((key) => !Array.isArray(answer[key])) ||
+    (answer.refreshedAt !== null && typeof answer.refreshedAt !== "string")
+  ) {
+    throw new Error(`GET ${url} no longer answers the contract: keys [${actualKeys.join(", ")}], expected [${keys.join(", ")}]`);
+  }
+
+  return answer as T;
 };
 
-export const fetchDrops = (): Promise<TwitchDropsResponseType> =>
-  fetchAnswer<TwitchDropsResponseType>("/drops/campaigns");
+export const fetchDrops = () =>
+  fetchAnswer<TwitchDropsResponseType>("/drops/campaigns", ["campaigns", "refreshedAt", "rateLimit"]);
 
-export const fetchRewards = (): Promise<TwitchRewardsResponseType> =>
-  fetchAnswer<TwitchRewardsResponseType>("/rewards/campaigns");
+export const fetchRewards = () =>
+  fetchAnswer<TwitchRewardsResponseType>("/rewards/campaigns", ["campaigns", "refreshedAt", "rateLimit"]);
 
-export const fetchBadges = (): Promise<TwitchBadgesResponseType> =>
-  fetchAnswer<TwitchBadgesResponseType>("/badges");
+export const fetchBadges = () =>
+  fetchAnswer<TwitchBadgesResponseType>("/badges", ["badges", "upcoming", "refreshedAt", "rateLimit"]);
 
 // `rateLimit` is the runner's own allowance, and live channels and a badge's
 // rarity move on their own: kept, they would make the workflow commit every

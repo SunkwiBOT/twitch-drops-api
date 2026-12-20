@@ -1,10 +1,13 @@
 import { fetchBadges, toBadgesSnapshot, writeSnapshot } from "./snapshot";
 
-// A failed call throws before anything is written: the script exits
-// non-zero and badges.json keeps its last snapshot.
+// A refused or failed call keeps badges.json as it is and exits 0; an answer
+// off the contract or a broken write exits non-zero.
 const answer = await fetchBadges();
-const written = writeSnapshot("badges.json", toBadgesSnapshot(answer));
 
-console.log(
-  `badges.json ${written ? "updated" : "unchanged"}: [${answer.badges.length}] badge(s) and [${answer.upcoming.length}] upcoming, read of [${answer.refreshedAt ?? "unknown"}]`,
-);
+if (answer) {
+  const written = writeSnapshot("badges.json", toBadgesSnapshot(answer));
+
+  console.log(
+    `badges.json ${written ? "updated" : "unchanged"}: [${answer.badges.length}] badge(s) and [${answer.upcoming.length}] upcoming, read of [${answer.refreshedAt ?? "unknown"}]`,
+  );
+}
