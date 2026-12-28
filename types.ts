@@ -46,7 +46,7 @@ export type TwitchDropCampaignType = {
   webUrl: string;
   /** Live channels streaming the campaign's category, read once a minute for everyone. */
   liveChannels: TwitchLiveChannelType[];
-  /** When `liveChannels` was last read; `null` before the first successful read. */
+  /** When `liveChannels` was last read. With a date, an empty `liveChannels` means that no live channel counts now; `null` means that it was not read yet, so an empty one says nothing. */
   liveChannelsReadAt: string | null;
   /** When this `version` was first served. For an item already served before this field existed: its first recorded change. */
   changedAt?: string;
@@ -54,7 +54,7 @@ export type TwitchDropCampaignType = {
   version?: number;
 };
 
-/** A Drop earned by watching, in `drops`. */
+/** A Drop earned by watching, subscribing or an in-stream event, in `drops`. */
 export type TwitchDropType = {
   /** End of the period during which the Drop can be earned. */
   endAt: string;
@@ -131,7 +131,7 @@ export type TwitchCategoryType = {
   slug: string;
 };
 
-/** One live channel of a campaign, in the same order for the same caller (`x-install-id`, API key or network). */
+/** One live channel of a campaign. Sort by `viewers` if you need the most watched first. */
 export type TwitchLiveChannelType = {
   /** Display name of the channel. */
   displayName: string;
@@ -202,9 +202,9 @@ export type TwitchRewardCampaignType = {
   summary: string;
   /** The campaign's page on ttv-alerts.com. */
   webUrl: string;
-  /** Live channels streaming the campaign's category, read once a minute for everyone. */
+  /** Live channels that count for the campaign, read once a minute for everyone: for a sitewide one, up to 100 streaming each of its categories; for one of a single category, up to 30 on which Twitch offers it, among the channels its text names and the most watched of the category. */
   liveChannels: TwitchLiveChannelType[];
-  /** When `liveChannels` was last read; `null` before the first successful read. */
+  /** When `liveChannels` was last read. With a date, an empty `liveChannels` means that none of the channels asked offers the campaign now; `null` means that it was not read yet, so an empty one says nothing. */
   liveChannelsReadAt: string | null;
   /** When this `version` was first served. For an item already served before this field existed: its first recorded change. */
   changedAt?: string;
@@ -315,6 +315,8 @@ export type TwitchBadgeRequirementType = {
   campaignId: string | null;
   /** Name of the Drops campaign; `null` for `TWITCH_DESCRIPTION`. */
   campaignName: string | null;
+  /** Picture of the Drops campaign; `null` when Twitch gives it none of its own, for a campaign that had already ended when this field was added, and for `TWITCH_DESCRIPTION`. */
+  campaignImageUrl?: string | null;
   /** `DROPS` only: the watch time is needed again each period, `requiredMinutes` being one period's (20 min a day on 3 days: `times` `3`, `everyHours` `24`); `null` otherwise. */
   repeat?: TwitchRepeatType | null;
   /** `DROPS` only: the categories whose live channels count, any of them (50 at most); `gameId` and `gameName` are the first one. Empty otherwise. */
@@ -472,6 +474,7 @@ export type TwitchBadgesSnapshotType = Omit<TwitchBadgesResponseType, "badges" |
 
 /**
  * Stable error code: build on it, never on a message.
+ * - `VALIDATION_FAILED` (400): a query parameter of a history route cannot be read (an id, `cursor`, `limit`).
  * - `NOT_AUTHENTICATED` (401): an access token was sent, and it is unknown, expired or revoked.
  * - `NOT_FOUND` (404): the route does not exist.
  * - `RATE_LIMITED` (429): too many requests on this route: wait for `Retry-After`.
@@ -480,6 +483,7 @@ export type TwitchBadgesSnapshotType = Omit<TwitchBadgesResponseType, "badges" |
  * - `INTERNAL_SERVER_ERROR` (500): the server failed: retry later.
  */
 export type TwitchAlertsApiErrorCode =
+  | "VALIDATION_FAILED"
   | "NOT_AUTHENTICATED"
   | "NOT_FOUND"
   | "RATE_LIMITED"

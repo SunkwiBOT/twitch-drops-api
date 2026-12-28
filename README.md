@@ -14,31 +14,23 @@
 <p align="center">
   <a href="https://api.ttv-alerts.com/health"><img src="https://img.shields.io/website?url=https%3A%2F%2Fapi.ttv-alerts.com%2Fhealth&label=API&up_message=online&down_message=offline" alt="API status" /></a>
   <a href="https://github.com/SunkwiBOT/twitch-drops-api"><img src="https://komarev.com/ghpvc/?username=SunkwiBOT-twitch-drops-api&label=Repository%20Views&color=brightgreen&style=flat" alt="Repository views" /></a>
-  <a href="https://github.com/SunkwiBOT/twitch-drops-api/stargazers"><img src="https://img.shields.io/github/stars/SunkwiBOT/twitch-drops-api?style=flat" alt="GitHub stars" /></a>
+  <a href="https://github.com/SunkwiBOT/twitch-drops-api"><img src="https://img.shields.io/github/stars/SunkwiBOT/twitch-drops-api?style=flat" alt="GitHub stars" /></a>
 </p>
 
 ## About
 
-The [Twitch Alerts](https://ttv-alerts.com) API lists every Twitch Drops
-campaign, every reward campaign and every global Twitch chat badge with
-detailed information, on `https://api.ttv-alerts.com`:
-[`GET /drops/campaigns`](#-api-endpoints),
-[`GET /rewards/campaigns`](#-api-endpoints) and
-[`GET /badges`](#-api-endpoints). Each answers a JSON object with named
-keys: the list, the time of the last Twitch scan and your remaining
-allowance.
+The [Twitch Alerts](https://ttv-alerts.com) API, on
+`https://api.ttv-alerts.com`, has three main routes:
+[`GET /drops/campaigns`](#-get-dropscampaigns),
+[`GET /rewards/campaigns`](#%EF%B8%8F-get-rewardscampaigns) and
+[`GET /badges`](#-get-badges).
 
 **Features**
 
-- Every Twitch Drops campaign, started or upcoming, one flat list with each
-  campaign's category inside; every reward campaign and every badge, each
-  with its `webUrl` on ttv-alerts.com.
-- Every global Twitch chat badge, with its pictures, its description, how to
-  get it (Drops campaign, minutes, subscriptions, category, channels, dates,
-  daily repeat, event collections) and when it can be earned.
-- The channels live now for each campaign, read once a minute.
-- Drops and rewards refreshed every 60 seconds, badges every 5 minutes, with
-  the time of the last scan.
+- Every Drops campaign and every reward campaign, started or upcoming.
+- Every global chat badge, with its pictures, how to get it and when it can
+  be earned.
+- The channels live now for each campaign ([Live channels](#-live-channels)).
 - No sign-up needed; an API key raises the limit
   ([Rate Limits and API Keys](#-rate-limits-and-api-keys)).
 - An `ETag` on every answer: while the list has not changed, asking again
@@ -49,20 +41,10 @@ allowance.
   [ttv-alerts.com/api](https://ttv-alerts.com/api), and its
   [OpenAPI 3.1 document](https://api.ttv-alerts.com/openapi.json).
 
-> **Legacy hosts**: the old paths keep answering, in their old shapes, for
-> the clients built on them: `https://dropsalerts.com/api/twitch/drops`,
-> `/rewards`, `/badges` and `/emotes` until 27 November 2027, the same paths
-> on `https://drops.sunkwi.com` with no end date set, and
-> `https://twitch-drops-api.sunkwi.com` until 5 May 2027, and
-> `https://api.twitch-alerts.com` until 20 December 2027 (the former
-> `twitch-alerts.com` pages redirect to ttv-alerts.com). Their pages
-> redirect to [ttv-alerts.com](https://ttv-alerts.com). Use
-> `https://api.ttv-alerts.com` for anything new.
-
 > **Note**: This API is used in [Twitch Alerts 🔔](https://discord.com/application-directory/1041679706988228639), a Discord bot that allows users to:
 >
 > - Receive notifications when a Twitch streamer goes live.
-> - Get alerts about available Twitch Drops for specific games or all games.
+> - Get alerts about available Twitch Drops for some categories or all of them.
 
 You can invite the bot to your Discord server using the following links:
 
@@ -93,7 +75,7 @@ API.
   `arm64`) with the same dashboard, for a server or a Raspberry Pi.
 
 <p align="center">
-  <a href="https://ttv-alerts.com/twitch-miner/releases/latest"><strong>Download</strong></a> &emsp; <a href="https://github.com/SunkwiBOT/twitch-miner#docker">Docker</a> &emsp; <a href="https://github.com/SunkwiBOT/twitch-miner">GitHub</a>
+  <a href="https://github.com/SunkwiBOT/twitch-miner/releases/latest"><strong>Download</strong></a> &emsp; <a href="https://github.com/SunkwiBOT/twitch-miner#docker">Docker</a> &emsp; <a href="https://github.com/SunkwiBOT/twitch-miner">GitHub</a>
 </p>
 
 <p align="center">
@@ -104,17 +86,14 @@ API.
 
 ## 🌐 API Endpoints
 
-The three routes are backed by Twitch data. Drops and rewards are refreshed
-every 60 seconds, badges every 5 minutes.
-
 | Endpoint                                                                                 | Response body                                                | Refresh interval |
 | ---------------------------------------------------------------------------------------- | ------------------------------------------------------------ | ---------------- |
 | [`GET /drops/campaigns`](https://api.ttv-alerts.com/drops/campaigns)                  | [`TwitchDropsResponseType`](#twitch-drops-response-type)     | 60 seconds       |
 | [`GET /rewards/campaigns`](https://api.ttv-alerts.com/rewards/campaigns)              | [`TwitchRewardsResponseType`](#twitch-rewards-response-type) | 60 seconds       |
 | [`GET /badges`](https://api.ttv-alerts.com/badges)                                    | [`TwitchBadgesResponseType`](#twitch-badges-response-type)   | 5 minutes        |
 
-The API also lists Twitch's global emotes (`GET /emotes`) and the history of
-each element ([History](#-history)): see the
+The API also has Twitch's global emotes (`GET /emotes`) and the history of each
+element ([History](#-history)): see the
 [reference](https://ttv-alerts.com/api).
 
 Every answer is a JSON object with named keys, never a bare array:
@@ -139,17 +118,11 @@ can be earned now.
 
 Each campaign carries its category (`game`), its publisher (`owner`), the
 channels that give its Drops (`channels`: `isRestricted` and the `allowed`
-ones), and its `drops`: the watch time each asks (`requiredMinutes`, one
-period's when it has a `repeat`), the Drops to earn first
-(`requiresDropIds`) and its `rewards`, each with its `kind` (`IN_GAME_ITEM`,
-`BADGE`, `EMOTE` or `UNKNOWN`).
-
-`liveChannels` lists the channels streaming the campaign's category now,
-read once a minute, and `liveChannelsReadAt` when that list was last read
-(`null` before its first successful read). Each channel has `id`,
-`login`, `displayName`, `gameId` and `gameName` (the category it is
-streaming), `viewers`, `dropsEnabled`, `profileImageUrl` and `streamId`
-(`null` when unknown).
+ones), its [`liveChannels`](#-live-channels), and its `drops`. Each Drop says
+what it asks: watch time (`requiredMinutes`, one period's when it has a
+`repeat`), subscriptions (`requiredSubs`) or an event in the stream
+(`eventTriggered`), and the Drops to earn first (`requiresDropIds`). Its
+`rewards` each have a `kind`: `IN_GAME_ITEM`, `BADGE`, `EMOTE` or `UNKNOWN`.
 
 <!-- prettier-ignore -->
 ```jsonc
@@ -176,6 +149,7 @@ streaming), `viewers`, `dropsEnabled`, `profileImageUrl` and `streamId`
           "name": "…",
           "requiredMinutes": 60,
           "requiredSubs": 0,
+          "eventTriggered": false,
           "repeat": null,
           "requiresDropIds": [],
           "rewards": [
@@ -214,12 +188,13 @@ streaming), `viewers`, `dropsEnabled`, `profileImageUrl` and `streamId`
 
 Every reward campaign, started or upcoming: sitewide events, chat badges,
 partner rewards and event collections. Its `status` is `UPCOMING` before
-`startAt`, `ACTIVE` until `endAt`, then `EXPIRED`. Its `requirement` says
+`startAt`, `ACTIVE` until `endAt`, then `EXPIRED` (`UNKNOWN` when its dates
+do not tell). Its `game` is `null` for a sitewide one. Its `requirement` says
 what it asks (`requiredMinutes`, `requiredSubs`, `requiredTurboSubs`,
 `requiredEvents`), its `rewards` list every reward once, and `groups` the
 rewards earned one group at a time, each with its own `requirement`,
-`categories` and `repeat` (a reward a day is a group a day). It carries
-`liveChannels` like a Drops campaign.
+`categories` and `repeat` (a reward a day is a group a day). It has its own
+[`liveChannels`](#-live-channels), also when it is about one category.
 
 ### 🏅 `GET /badges`
 
@@ -237,21 +212,23 @@ Every global Twitch chat badge, as Twitch lists it now: its `title`,
   miner needs.
 - `gameId` and `gameName`, the first `channels` of the campaign
   (`channelCount` counts them all, `0` for any channel), `startAt`, `endAt`,
-  `campaignId` and `campaignName`.
+  `campaignId`, `campaignName` and `campaignImageUrl`.
 - For `DROPS` only: `repeat` (`{ everyHours, times }`, the watch time needed
   again each period), `categories` (any of them counts, each with its
   `boxArtUrl` once the scan has read it), `collection`
   (`{ chestSize, completeAll }` for a reward of an event collection) and
   `evolvesFrom` (the badge to equip before watching, a Pokémon evolution's
   previous stage).
-- `liveChannels` and `liveChannelsReadAt`, read like a campaign's.
+- `liveChannels` and `liveChannelsReadAt`, those of its campaign
+  ([Live channels](#-live-channels)).
 
 `availability` tells **when and how it can be earned** (`null` when this API
 knows nothing of it): its `status` (`ACTIVE`, `UPCOMING`, `EXPIRED`,
-`PERMANENT` or `REMOVED`), its `cost` (`FREE` to watch, `PAID`), its window
-(`startAt`, `endAt`), its `event`, its `objectives` in English, the badge to
-own first (`evolvesFrom`), the daily watch it asks (`watch`), the day Twitch
-removed it (`removedAt`) and its `rarity` (tier, rank and wearers).
+`PERMANENT` or `REMOVED`, `null` when unknown), its `cost` (`FREE` or
+`PAID`), its window (`startAt`, `endAt`), its `event`, its `objectives` in
+English, the badge to own first (`evolvesFrom`), the daily watch it asks
+(`watch`), the day Twitch removed it (`removedAt`) and its `rarity` (tier,
+rank and wearers).
 
 `upcoming` lists the badges announced before Twitch lists them, one item per
 set, each with its `availability`. Once Twitch lists one, it moves to
@@ -286,6 +263,7 @@ set, each with its `availability`. Once Twitch lists one, it moves to
         "endAt": "2026-12-18T17:59:59.999Z",
         "campaignId": "bf3d4861-62ea-4ff7-a080-c2c493890819",
         "campaignName": "Apex Legends Holiday Mode",
+        "campaignImageUrl": null,
         "repeat": null,
         "categories": [{ "id": "511224", "name": "Apex Legends" }],
         "collection": null,
@@ -316,6 +294,30 @@ set, each with its `availability`. Once Twitch lists one, it moves to
 }
 ```
 
+### 📺 Live channels
+
+Every campaign, and every badge `requirement` with a campaign, has
+`liveChannels`: channels live now that count for it, read once a minute.
+
+| Campaign                                    | Channels in `liveChannels`                                                                       |
+| ------------------------------------------- | ------------------------------------------------------------------------------------------------ |
+| Drops campaign, some channels only          | The `allowed` channels live in its category.                                                     |
+| Drops campaign, any channel of its category | Up to 30, with Drops enabled.                                                                    |
+| Reward campaign, sitewide                   | Up to 100 for each of its categories.                                                            |
+| Reward campaign of one category             | Up to 30 on which Twitch offers it, among the channels its text names and the most watched ones. |
+
+`liveChannelsReadAt` tells what an empty list means:
+
+- a date: the list was read then, and no channel counted. For a reward
+  campaign of one category, none of the channels asked offers it now;
+- `null`: the list was not read yet, so an empty one says nothing.
+
+Each channel has `id`, `login`, `displayName`, `gameId` and `gameName` (the
+category it is streaming), `viewers`, `dropsEnabled`, `profileImageUrl` and
+`streamId` (both `null` when unknown).
+
+Sort by `viewers` if you need the most watched first.
+
 ### 🔢 `version` and `changedAt`
 
 Every Drops campaign, reward campaign and badge carries two more fields:
@@ -323,8 +325,9 @@ Every Drops campaign, reward campaign and badge carries two more fields:
 - `version` starts at 1 and goes up by one **only when the item's content
   really changes**. A scan that reads the same data again never changes it,
   and neither do the fields that move on their own: `liveChannels`,
-  `liveChannelsReadAt`, `status`, `webUrl`, `firstSeenAt` and a badge's
-  `rarity`.
+  `liveChannelsReadAt`, a campaign's `status`, `webUrl`, `firstSeenAt`, an
+  allowed channel's `displayName`, and a badge's `rarity`,
+  `campaignImageUrl` and category `boxArtUrl`.
 - `changedAt` is when the current `version` was first served (ISO 8601).
 
 To tell whether a campaign or a badge really changed, compare its `version`
@@ -333,14 +336,22 @@ with the one you stored, instead of hashing the whole object: you get no false
 
 ### 📜 History
 
-Every element keeps each of its versions: `GET /history/drops/campaigns`,
-`/history/drops`, `/history/rewards/campaigns`, `/history/badges` and
-`/history/emotes`, the element named in the query (`?id=`). Each version has
-its `snapshot` and `changes`, the fields that differ from the version before
-it (`path`, `before`, `after`). Pages hold 20 versions, newest first
-(`limit` up to 50); send `nextCursor` back as `cursor` for the older ones.
-Each element's history has its own counter. Details in the
-[reference](https://ttv-alerts.com/api).
+Every element keeps each of its versions:
+
+| Endpoint                          | Query                                                             |
+| --------------------------------- | ----------------------------------------------------------------- |
+| `GET /history/drops/campaigns`    | `?id=` of the campaign                                            |
+| `GET /history/drops`              | `?id=` of the Drop                                                |
+| `GET /history/rewards/campaigns`  | `?id=` of the reward campaign                                     |
+| `GET /history/badges`             | `?setId=&versionId=` of the badge                                 |
+| `GET /history/emotes`             | `?id=` of the emote; without it, the latest changes of every emote |
+
+Each version has its `change` (`CREATED`, `UPDATED`, `REMOVED` or `BACK`), its
+`createdAt`, its `snapshot` and `changes`, the fields that differ from the
+version before it (`path`, `before`, `after`). Pages hold 20 versions, newest
+first (`limit` up to 50); send `nextCursor` back as `cursor` for the older
+ones, until it is `null`. Each element's history has its own counter. Details
+in the [reference](https://ttv-alerts.com/api).
 
 ---
 
@@ -353,22 +364,19 @@ Each route has its own counter.
 | Anonymous (no key)                                                         | **1 request every 15 minutes**    | IP address (an IPv6 address counts as its /64) |
 | Free API key                                                               | **1 request per minute**          | API key                                        |
 | API key of an account with the premium pass                                | **10 requests per minute**        | API key                                        |
-| Official app signed in to the site (the miners, the alerts extension)      | **1 request every 2 minutes**     | Sign-in (one per installation)                 |
+| Official app signed in to the site (the miners, the alerts extension)      | **2 requests every 4 minutes**    | Sign-in (one per installation)                 |
 
 The premium pass comes with a subscription to the bots' Twitch channel (any
 tier), a subscription to Kick Alerts' premium channel, or a pass bought on the
-site, for as long as it runs. The higher limit applies to every key of the
-account.
-
-The drops and rewards are refreshed every 60 seconds, the badges every 5
-minutes: calling more often returns the same answer.
+site, for as long as it runs. Link the account that has it on your account
+page (for a Kick subscription, your Discord account too): the higher limit
+then applies to every key of the account.
 
 **Create an API key** at [ttv-alerts.com/api/keys](https://ttv-alerts.com/api/keys):
 sign in to ttv-alerts.com, then create a key named after your bot or site
-(it starts with `tak_`; 3 active keys, 10 with the premium pass). Copy it
-when it is shown, only once. Keys created on dropsalerts.com (`jdk_…`) were
-carried over and keep working. Send it with every request, in one of these
-headers:
+(it starts with `tak_`; 3 active keys, 10 with the premium pass; when the
+pass ends, only the 3 oldest keep working). Copy it when it is shown, only
+once. Send it with every request, in one of these headers:
 
 ```http
 X-API-Key: tak_...
@@ -384,11 +392,16 @@ RateLimit-Limit: 1
 RateLimit-Remaining: 0
 RateLimit-Reset: 874
 RateLimit-Policy: 1;w=900
+X-Last-Updated-At: 2026-12-20T04:16:01.662Z
+X-Refresh-Interval-Seconds: 60
 ```
 
 `RateLimit-Reset` counts the seconds until the whole allowance is back;
 `rateLimit.resetAt` gives the same moment as a date. `RateLimit-Policy` is
 `<limit>;w=<window in seconds>`: poll every window divided by the limit.
+`X-Last-Updated-At` is the list's `refreshedAt`, and
+`X-Refresh-Interval-Seconds` the time between two reads of Twitch: calling
+more often returns the same data.
 
 Past the limit, the API answers `429 Too Many Requests` with a `Retry-After`
 header (seconds to wait) and a
@@ -429,13 +442,13 @@ Poll with `If-None-Match`: you only spend your allowance when the list changes.
 
 ### ⚠️ Errors
 
-Every error answers a `{ "code": "..." }` body
-([`TwitchAlertsApiErrorType`](#twitch-alerts-api-error-type)): build on
-`code`, never on a message.
+Every error answers a `{ "code": "..." }` body: build on `code`, never on a
+message.
 
 | Status | `code`                         | Meaning                                                                                                                                                         |
 | ------ | ------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `401`  | `NOT_AUTHENTICATED`            | An access token was sent, and it is unknown, expired or revoked: refresh it, or sign in again. An API key never gets this answer.                               |
+| `400`  | `VALIDATION_FAILED`            | A query parameter cannot be read (an id, `cursor` or `limit` of a history route).                                                                               |
+| `401`  | `NOT_AUTHENTICATED`            | An access token was sent, and it is unknown, expired or revoked: refresh it, or sign in again.                                                                  |
 | `404`  | `NOT_FOUND`                    | The route does not exist.                                                                                                                                       |
 | `429`  | `RATE_LIMITED`                 | Too many requests on this route: wait the seconds given by `Retry-After`.                                                                                       |
 | `429`  | `INVALID_API_KEY_RATE_LIMITED` | Too many requests, and the `X-API-Key` header holds an unknown, revoked or disabled key: the call counted as anonymous. Fix the key, or wait for `Retry-After`. |
@@ -452,36 +465,43 @@ Every error answers a `{ "code": "..." }` body
 # Anonymous: 1 request every 15 minutes per route
 curl https://api.ttv-alerts.com/drops/campaigns
 
-# With an API key
-curl -H "X-API-Key: $TWITCH_ALERTS_API_KEY" https://api.ttv-alerts.com/rewards/campaigns
-
-# With the headers: ETag, RateLimit-*
+# With an API key, and the headers of the answer (ETag, RateLimit-*)
 curl -i -H "X-API-Key: $TWITCH_ALERTS_API_KEY" https://api.ttv-alerts.com/drops/campaigns
 
 # A free 304 while the list has not changed
 curl -i -H "X-API-Key: $TWITCH_ALERTS_API_KEY" -H "If-None-Match: $ETAG" https://api.ttv-alerts.com/drops/campaigns
-
-# The Twitch badges and how to get them
-curl -H "X-API-Key: $TWITCH_ALERTS_API_KEY" https://api.ttv-alerts.com/badges
 ```
 
 ### TypeScript `fetch`
 
-The types come from [`types.ts`](types.ts).
+The types come from [`types.ts`](types.ts). The first three examples share
+this function:
+
+```ts
+const getList = async <T>(path: string): Promise<T> => {
+  const apiKey = process.env.TWITCH_ALERTS_API_KEY;
+  const response = await fetch(`https://api.ttv-alerts.com${path}`, {
+    headers: apiKey ? { "X-API-Key": apiKey } : {},
+  });
+
+  if (!response.ok) {
+    const { code } = (await response.json()) as TwitchAlertsApiErrorType;
+    const seconds = response.headers.get("Retry-After");
+
+    throw new Error(
+      `HTTP ${response.status} (${code})${seconds ? `, retry in ${seconds} s` : ""}`,
+    );
+  }
+
+  return (await response.json()) as T;
+};
+```
 
 #### Fetch Twitch Drops campaigns
 
 ```ts
-const response = await fetch("https://api.ttv-alerts.com/drops/campaigns");
-
-if (!response.ok) {
-  const error = (await response.json()) as TwitchAlertsApiErrorType;
-
-  throw new Error(`HTTP error: ${response.status} (${error.code})`);
-}
-
 const { campaigns, refreshedAt, rateLimit } =
-  (await response.json()) as TwitchDropsResponseType;
+  await getList<TwitchDropsResponseType>("/drops/campaigns");
 
 console.log(`${campaigns.length} campaign(s), scan of ${refreshedAt}`);
 
@@ -497,54 +517,31 @@ console.log(
 );
 ```
 
-#### Fetch Twitch reward campaigns with an API key
+#### Fetch Twitch reward campaigns and where to watch them
 
 ```ts
-const response = await fetch("https://api.ttv-alerts.com/rewards/campaigns", {
-  headers: {
-    "X-API-Key": process.env.TWITCH_ALERTS_API_KEY ?? "",
-  },
-});
+const { campaigns } =
+  await getList<TwitchRewardsResponseType>("/rewards/campaigns");
 
-if (response.status === 429) {
-  const seconds = Number(response.headers.get("Retry-After"));
+for (const { name, liveChannels, liveChannelsReadAt } of campaigns) {
+  if (liveChannelsReadAt === null) {
+    console.log(`${name}: live channels not read yet`);
+    continue;
+  }
 
-  throw new Error(`Rate limited, retry in ${seconds} s`);
-}
+  const [top] = liveChannels.toSorted((a, b) => b.viewers - a.viewers);
 
-if (!response.ok) {
-  const error = (await response.json()) as TwitchAlertsApiErrorType;
-
-  throw new Error(`HTTP error: ${response.status} (${error.code})`);
-}
-
-const { campaigns, refreshedAt } =
-  (await response.json()) as TwitchRewardsResponseType;
-
-console.log(`Scan of ${refreshedAt}`);
-
-for (const campaign of campaigns) {
-  console.log(`${campaign.name}, until ${campaign.endAt}`);
+  console.log(
+    `${name}: ${top ? `${liveChannels.length} live, most watched: ${top.login}` : "no live channel found"}`,
+  );
 }
 ```
 
 #### Fetch the Twitch badges you can earn by watching right now
 
 ```ts
-const response = await fetch("https://api.ttv-alerts.com/badges", {
-  headers: {
-    "X-API-Key": process.env.TWITCH_ALERTS_API_KEY ?? "",
-  },
-});
-
-if (!response.ok) {
-  const error = (await response.json()) as TwitchAlertsApiErrorType;
-
-  throw new Error(`HTTP error: ${response.status} (${error.code})`);
-}
-
 const { badges, refreshedAt } =
-  (await response.json()) as TwitchBadgesResponseType;
+  await getList<TwitchBadgesResponseType>("/badges");
 
 const available = badges.filter(
   ({ requirement, availability }) =>
@@ -555,7 +552,7 @@ console.log(`${available.length} badge(s) to get, read of ${refreshedAt}`);
 
 for (const { title, requirement } of available) {
   const { repeat, categories, requiredMinutes, gameName } = requirement!;
-  const days = repeat ? `, ${repeat.times} times (every ${repeat.everyHours} h)` : "";
+  const days = repeat ? `, ${repeat.times} times (every ${repeat.everyHours ?? "?"} h)` : "";
   const where = categories?.length ? `${categories.length} categories` : gameName;
 
   console.log(`${title}: ${requiredMinutes} min on ${where}${days}`);
@@ -603,7 +600,12 @@ const changedCampaigns = ({ campaigns }: TwitchDropsResponseType) =>
   campaigns.filter((campaign) => {
     const known = knownVersions.get(campaign.id);
 
-    knownVersions.set(campaign.id, campaign.version ?? 0);
+    // Absent while the history cannot be read: keep the version you know.
+    if (campaign.version === undefined) {
+      return false;
+    }
+
+    knownVersions.set(campaign.id, campaign.version);
 
     // New campaign, or its content changed: live channels never count.
     return known !== campaign.version;
@@ -619,8 +621,9 @@ const changedCampaigns = ({ campaigns }: TwitchDropsResponseType) =>
 `GET /rewards/campaigns` and `GET /badges`, in the same flat format
 ([`TwitchDropsSnapshotType`](types.ts), [`TwitchRewardsSnapshotType`](types.ts)
 and [`TwitchBadgesSnapshotType`](types.ts)). A GitHub Actions workflow
-fetches them every 15 minutes and commits them only when their content
-changes, so:
+fetches them and commits them only when their content changes. It is planned
+every 15 minutes, but GitHub starts it only a few times a day, so a snapshot
+can be several hours old:
 
 - `refreshedAt` is the scan the snapshot comes from, not the latest scan;
 - `rateLimit` is absent: it would be the workflow's own allowance;
@@ -632,12 +635,13 @@ changes, so:
   `UPCOMING` campaign whose `startAt` has passed since then has started;
 - `version` and `changedAt` are kept;
 - a run the API refuses (`429`) or cannot answer (`5xx`, no answer in time)
-  keeps the last snapshot and tries again 15 minutes later.
+  keeps the last snapshot until the next run.
 
 The Git history of this repository is the archive: `git log -p drops.json`
 shows every real change.
 
-Read them from GitHub when a delay of a few minutes is fine:
+Read them from GitHub when a delay of several hours is fine, else call the
+API:
 
 ```sh
 curl https://raw.githubusercontent.com/SunkwiBOT/twitch-drops-api/main/drops.json
@@ -649,54 +653,36 @@ curl https://raw.githubusercontent.com/SunkwiBOT/twitch-drops-api/main/badges.js
 
 ## 🗂️ API Response Types
 
-Every type is in [`types.ts`](types.ts), built from the API's
-[OpenAPI 3.1 document](https://api.ttv-alerts.com/openapi.json), each
-field with its description.
+Every type is in [`types.ts`](types.ts), each field with its description from
+the API's [OpenAPI 3.1 document](https://api.ttv-alerts.com/openapi.json).
 
 <a id="twitch-drops-response-type"></a>
 
 ### `TwitchDropsResponseType`
 
-The answer of `GET /drops/campaigns`: `campaigns`
-(`TwitchDropCampaignType[]`, each with its `game`
-(`TwitchCategoryType`), its `owner` (`TwitchPublisherType`), its `drops`
-(`TwitchDropType[]`, each with its `rewards`, `TwitchDropRewardType[]`) and
-its `liveChannels` (`TwitchLiveChannelType[]`)), `refreshedAt` and
-`rateLimit` (`RateLimitType`).
+The answer of `GET /drops/campaigns`. Its items: `TwitchDropCampaignType`,
+with `TwitchCategoryType`, `TwitchPublisherType`, `TwitchDropType`,
+`TwitchDropRewardType` and `TwitchLiveChannelType`.
 
 <a id="twitch-rewards-response-type"></a>
 
 ### `TwitchRewardsResponseType`
 
-The answer of `GET /rewards/campaigns`: `campaigns`
-(`TwitchRewardCampaignType[]`, each with its `requirement`
-(`TwitchRewardRequirementType`), its `rewards` (`TwitchRewardType[]`) and its
-`groups` (`TwitchRewardGroupType[]`)), `refreshedAt` and `rateLimit`.
+The answer of `GET /rewards/campaigns`. Its items: `TwitchRewardCampaignType`,
+with `TwitchRewardRequirementType`, `TwitchRewardType`,
+`TwitchRewardGroupType` and `TwitchLiveChannelType`.
 
 <a id="twitch-badges-response-type"></a>
 
 ### `TwitchBadgesResponseType`
 
-The answer of `GET /badges`: `badges` (`TwitchBadgeType[]`, each with its
-`requirement` (`TwitchBadgeRequirementType`) and its `availability`
-(`TwitchBadgeAvailabilityType`)), `upcoming` (`TwitchUpcomingBadgeType[]`),
-`refreshedAt` and `rateLimit`.
+The answer of `GET /badges`. Its items: `TwitchBadgeType` and
+`TwitchUpcomingBadgeType`, with `TwitchBadgeRequirementType` and
+`TwitchBadgeAvailabilityType`.
 
 <a id="twitch-alerts-api-error-type"></a>
 
 ### `TwitchAlertsApiErrorType`
 
-```ts
-type TwitchAlertsApiErrorCode =
-  | "NOT_AUTHENTICATED"
-  | "NOT_FOUND"
-  | "RATE_LIMITED"
-  | "INVALID_API_KEY_RATE_LIMITED"
-  | "SERVICE_UNAVAILABLE"
-  | "INTERNAL_SERVER_ERROR";
-
-/** Body of every error answer. */
-type TwitchAlertsApiErrorType = {
-  code: TwitchAlertsApiErrorCode;
-};
-```
+The body of every error answer: its `code`, one of those of the
+[Errors](#%EF%B8%8F-errors) table (`TwitchAlertsApiErrorCode`).

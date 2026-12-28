@@ -3,6 +3,11 @@
   "version": "1.0.0",
   "description": "Snapshots and types of the Twitch Alerts public API: every Twitch Drops campaign, reward campaign and global chat badge, refreshed every minute.",
   "homepage": "https://ttv-alerts.com/api",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/SunkwiBOT/twitch-drops-api.git"
+  },
+  "bugs": "https://github.com/SunkwiBOT/twitch-drops-api/issues",
   "type": "module",
   "scripts": {
     "fetch:drops": "bun run fetch-drops.ts",
