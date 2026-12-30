@@ -90,6 +90,8 @@ export type TwitchRepeatType = {
 export type TwitchDropRewardType = {
   /** How many times the reward can be claimed. */
   claimLimit: number;
+  /** Twitch's own type of the reward, as is (`DIRECT_ENTITLEMENT`, `BADGE`, `EMOTE`…). Its values are Twitch's and can change without notice: rely on `kind`, and read this one to know what Twitch calls a reward whose `kind` is `UNKNOWN`. A change of it alone is never a new `version`. `null` when Twitch gives none, and in the versions of the history recorded before this field. */
+  distributionType: string | null;
   /** The game the reward is for. */
   game: {
     /** Twitch id of the category. */
@@ -103,7 +105,7 @@ export type TwitchDropRewardType = {
   imageUrl: string;
   /** Whether the reward can be claimed on iOS. */
   isIosAvailable: boolean;
-  /** What the reward is: an in-game item, a chat badge or an emote; `UNKNOWN` when Twitch does not say. */
+  /** What the reward is: an in-game item, a chat badge or an emote (`EMOTE`). The value to rely on; `UNKNOWN` when Twitch does not say, or for a type this API does not know yet: `distributionType` then tells what Twitch calls it. */
   kind: "BADGE" | "EMOTE" | "IN_GAME_ITEM" | "UNKNOWN";
   /** Name of the reward. */
   name: string;
@@ -474,7 +476,7 @@ export type TwitchBadgesSnapshotType = Omit<TwitchBadgesResponseType, "badges" |
 
 /**
  * Stable error code: build on it, never on a message.
- * - `VALIDATION_FAILED` (400): a query parameter of a history route cannot be read (an id, `cursor`, `limit`).
+ * - `VALIDATION_FAILED` (400): a query parameter cannot be read (`kind` of `/drops/campaigns`; an id, `cursor` or `limit` of a history route).
  * - `NOT_AUTHENTICATED` (401): an access token was sent, and it is unknown, expired or revoked.
  * - `NOT_FOUND` (404): the route does not exist.
  * - `RATE_LIMITED` (429): too many requests on this route: wait for `Retry-After`.

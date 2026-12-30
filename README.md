@@ -122,7 +122,30 @@ ones), its [`liveChannels`](#-live-channels), and its `drops`. Each Drop says
 what it asks: watch time (`requiredMinutes`, one period's when it has a
 `repeat`), subscriptions (`requiredSubs`) or an event in the stream
 (`eventTriggered`), and the Drops to earn first (`requiresDropIds`). Its
-`rewards` each have a `kind`: `IN_GAME_ITEM`, `BADGE`, `EMOTE` or `UNKNOWN`.
+`rewards` each say what they are, in two fields:
+
+- `kind`, the value to rely on: `IN_GAME_ITEM`, `BADGE` (a chat badge),
+  `EMOTE` (a chat emote) or `UNKNOWN`.
+- `distributionType`, Twitch's own type of the reward, as is
+  (`DIRECT_ENTITLEMENT`, `BADGE`, `EMOTE`…), `null` when Twitch gives none. For
+  a type this API does not know yet, `kind` is `UNKNOWN` and this field says
+  what Twitch calls it. Its values are Twitch's and can change without notice.
+
+An emote reward:
+
+<!-- prettier-ignore -->
+```jsonc
+{ "id": "…", "name": "WoTSteve", "kind": "EMOTE", "distributionType": "EMOTE", "imageUrl": "…", "claimLimit": 1, "…": "…" }
+```
+
+**Filter by kind**: `?kind=` keeps the campaigns with at least one reward of
+that kind, or of any of several kinds separated by commas. A campaign returned
+keeps all its Drops. An unknown kind answers `400`.
+
+```sh
+# The campaigns that give an emote or a chat badge
+curl "https://api.ttv-alerts.com/drops/campaigns?kind=EMOTE,BADGE"
+```
 
 <!-- prettier-ignore -->
 ```jsonc
@@ -153,7 +176,7 @@ what it asks: watch time (`requiredMinutes`, one period's when it has a
           "repeat": null,
           "requiresDropIds": [],
           "rewards": [
-            { "id": "…", "name": "…", "kind": "IN_GAME_ITEM", "imageUrl": "…", "claimLimit": 1, "…": "…" }
+            { "id": "…", "name": "…", "kind": "IN_GAME_ITEM", "distributionType": "DIRECT_ENTITLEMENT", "imageUrl": "…", "claimLimit": 1, "…": "…" }
           ],
           "startAt": "2026-12-01T17:00:00.000Z",
           "endAt": "2026-12-28T16:59:59.999Z"
@@ -326,8 +349,8 @@ Every Drops campaign, reward campaign and badge carries two more fields:
   really changes**. A scan that reads the same data again never changes it,
   and neither do the fields that move on their own: `liveChannels`,
   `liveChannelsReadAt`, a campaign's `status`, `webUrl`, `firstSeenAt`, an
-  allowed channel's `displayName`, and a badge's `rarity`,
-  `campaignImageUrl` and category `boxArtUrl`.
+  allowed channel's `displayName`, a reward's `distributionType`, and a
+  badge's `rarity`, `campaignImageUrl` and category `boxArtUrl`.
 - `changedAt` is when the current `version` was first served (ISO 8601).
 
 To tell whether a campaign or a badge really changed, compare its `version`
@@ -447,7 +470,7 @@ message.
 
 | Status | `code`                         | Meaning                                                                                                                                                         |
 | ------ | ------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `400`  | `VALIDATION_FAILED`            | A query parameter cannot be read (an id, `cursor` or `limit` of a history route).                                                                               |
+| `400`  | `VALIDATION_FAILED`            | A query parameter cannot be read (`kind` of `/drops/campaigns`; an id, `cursor` or `limit` of a history route).                                                 |
 | `401`  | `NOT_AUTHENTICATED`            | An access token was sent, and it is unknown, expired or revoked: refresh it, or sign in again.                                                                  |
 | `404`  | `NOT_FOUND`                    | The route does not exist.                                                                                                                                       |
 | `429`  | `RATE_LIMITED`                 | Too many requests on this route: wait the seconds given by `Retry-After`.                                                                                       |
